@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Philippines Hourly Weather</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f4f4f4; padding:20px; }
+    h2 { text-align:center; }
+    .city-box {
+      max-width:600px; margin:20px auto;
+      border:2px solid #333; border-radius:10px;
+      padding:15px; background:white;
+    }
+    .forecast div {
+      border-bottom:1px solid #ddd;
+      padding:10px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🌦️ Hourly Weather Forecast & Best Activities</h2>
+
+  <div id="weather-manila" class="city-box">
+    <h3 style="color:#f57c00; text-align:center;">☀️ Manila</h3>
+    <div class="forecast"></div>
+  </div>
+
+  <div id="weather-cebu" class="city-box">
+    <h3 style="color:#1976d2; text-align:center;">🌧️ Cebu</h3>
+    <div class="forecast"></div>
+  </div>
+
+  <div id="weather-davao" class="city-box">
+    <h3 style="color:#388e3c; text-align:center;">⛅ Davao</h3>
+    <div class="forecast"></div>
+  </div>
+
+  <script>
+  const API_KEY = "b77817e9da78c2652fdfeb5f7b979455";
+
+  function loadWeather(city, elementId) {
+    fetch(`https://api.openweathermap.org/data/2.5/forecast?q=${city}&units=metric&appid=${API_KEY}`)
+      .then(response => response.json())
+      .then(data => {
+        let container = document.querySelector(`#${elementId} .forecast`);
+        let hourlyHTML = "";
+
+        for (let i = 0; i < 6; i++) {
+          let forecast = data.list[i];
+          let time = new Date(forecast.dt * 1000).toLocaleTimeString([], { hour: '2-digit', minute:'2-digit' });
+          let rainChance = (forecast.pop || 0) * 100;
+          let condition = forecast.weather[0].main;
+          let temp = forecast.main.temp.toFixed(1);
+
+          let advice = "";
+          if (rainChance > 70) {
+            advice = "🚫 Not good to hang clothes. Great for indoor study/activities.";
+          } else if (condition === "Clear") {
+            advice = "✅ Perfect time to hang clothes or play outside!";
+          } else if (condition === "Clouds") {
+            advice = "⚠️ Okay to go outside, but bring an umbrella just in case.";
+          } else if (condition === "Rain") {
+            advice = "🌧️ Best to stay indoors. Use this time to plant water-loving crops.";
+          } else {
+            advice = "ℹ️ Mixed weather — be prepared.";
+          }
+
+          hourlyHTML += `
+            <div>
+              <strong>${time}</strong> - ${temp}°C, ${condition} (${rainChance.toFixed(0)}% rain)<br>
+              <em>${advice}</em>
+            </div>
+          `;
+        }
+
+        container.innerHTML = hourlyHTML;
+      })
+      .catch(err => {
+        console.error(err);
+        document.querySelector(`#${elementId} .forecast`).innerHTML = "⚠️ Weather data unavailable.";
+      });
+  }
+
+  loadWeather("Manila,PH", "weather-manila");
+  loadWeather("Cebu City,PH", "weather-cebu");
+  loadWeather("Davao City,PH", "weather-davao");
+  </script>
+</body>
+</html>
